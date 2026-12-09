@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Snake 3310: Chaos Mode</title>
+<meta name="claude:search" content="A Nokia 3310 style Snake game in green monochrome pixels. Timed chaos events like moving obstacles, a tail parasite, electric storms, a shrinking arena, turbo, ghost mode, portals, blackout and a hunter snake get harder as time passes. Play with arrow keys, WASD or swipe.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f2f4ef;--fg:#243024;--mut:#5d6b5a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161b15;--fg:#d6e6d0;--mut:#8fa38a}}
+:root[data-theme="dark"]{--bg:#161b15;--fg:#d6e6d0;--mut:#8fa38a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Courier New",monospace;display:flex;flex-direction:column;align-items:center;padding:14px}
+h1{font-size:18px;letter-spacing:3px;margin:4px 0 10px;text-align:center}
+#wrap{position:relative;width:100%;max-width:400px;background:#0b1a0f;border:6px solid #17331E;border-radius:14px;padding:8px;box-sizing:border-box;color:#A5F3A5}
+#hud{display:flex;justify-content:space-between;font-weight:bold;font-size:14px;padding:0 2px 6px}
+#ev{min-height:34px;font-size:12px;font-weight:bold;line-height:1.4;color:#F15D5D}
+canvas{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated;border:2px solid #17331E;touch-action:none}
+#pad{display:none;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,50px);gap:6px;justify-content:center;margin-top:12px}
+#pad button{background:#17331E;color:#A5F3A5;border:0;border-radius:8px;font-size:20px;touch-action:manipulation}
+@media (pointer:coarse){#pad{display:grid}}
+#ov{position:absolute;inset:0;background:rgba(11,26,15,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;border-radius:8px;padding:16px}
+#ov b{font-size:22px}#ov p{font-size:13px;margin:10px 0}
+.hint{color:var(--mut);font-size:12px;max-width:400px;text-align:center;margin-top:10px;line-height:1.5}
+#hb,#hx{background:#17331E;color:#A5F3A5;border:2px solid #A5F3A5;border-radius:8px;font:bold 13px 'Courier New',monospace;padding:8px 14px;cursor:pointer}
+#help{position:absolute;inset:0;background:#0b1a0f;overflow:auto;padding:12px;display:none;font-size:12px;line-height:1.5;border-radius:8px;z-index:2}
+#help h2{font-size:14px;margin:14px 0 4px;color:#E6D56B}
+#help ul{margin:0;padding-left:16px}#help li{margin-bottom:3px}
+#help .y{color:#E6D56B}#help .r{color:#F15D5D}#help .d{color:#7fae82}
+</style>
+</head>
+<body>
+<h1>SNAKE 3310 · CHAOS</h1>
+<div id="wrap">
+ <div id="hud"><span>SCORE <span id="sc">0</span></span><span>BEST <span id="bs">0</span></span></div>
+ <div id="ev">&nbsp;</div>
+ <canvas id="c" width="400" height="400"></canvas>
+ <div id="pad"><button style="grid-area:1/2" data-x="0" data-y="-1">▲</button><button style="grid-area:2/1" data-x="-1" data-y="0">◀</button><button style="grid-area:2/2" data-x="0" data-y="1">▼</button><button style="grid-area:2/3" data-x="1" data-y="0">▶</button></div>
+ <div id="ov"><b id="ot">SNAKE CHAOS</b><p id="om">Classic for 30 seconds. Then things get weird.</p><p>▶ Press Space or tap to play</p><button id="hb">? HOW TO PLAY</button></div>
+ <div id="help"><button id="hx">✕ CLOSE</button>
+<h2>GOAL</h2><ul><li>Eat the pulsing mint block to grow: +10 points (+20 during Turbo).</li><li>Hitting a wall or your own tail ends the game.</li><li>Survive as long as you can. Chaos events start after 30 s and get busier.</li></ul>
+<h2>CONTROLS</h2><ul><li>Arrow keys or WASD, or swipe on the board. Phones also get an arrow pad.</li><li>Space, Enter or a tap starts the game. M mutes sound.</li><li>You can queue 2 quick turns, so fast corners work.</li></ul>
+<h2>COLORS</h2><ul><li>Mint = your snake and food. <span class="y">Yellow</span> = your head.</li><li><span class="d">Dim green</span> = obstacles and arena walls.</li><li><span class="r">Red</span> = danger (hunter, parasite, poison, warnings).</li></ul>
+<h2>TIMELINE</h2><ul><li>0–30 s: classic Snake.</li><li>30–60 s: obstacles and turbo, one event at a time.</li><li>60–90 s: adds ghost, parasite, electric storm and shrinking arena.</li><li>90–120 s: adds reverse, blackout, hunter, portals and rare events. Two events at once.</li><li>120 s+: three at once with short breaks.</li><li>Every event gives a 1.5 s ⚠ INCOMING warning.</li></ul>
+<h2>EVENTS</h2><ul><li><b>Moving obstacles (10 s):</b> dim blocks slide around and bounce off walls. Touching one is death.</li><li><b>Turbo (5 s):</b> snake moves twice as fast, food is worth double.</li><li><b>Ghost snake (7 s):</b> snake turns into a faded outline and can pass through its own body. Walls still kill.</li><li><b>Parasite (5 s):</b> your tail turns <span class="r">red</span> and loses a segment every second. Eat to stay long.</li><li><b>Electric storm (5 s):</b> <span class="y">yellow</span> tiles. Outline = warning, flashing solid = deadly. They jump to new spots.</li><li><b>Shrinking arena (10 s):</b> a <span class="r">red</span> flashing ring shows the next wall. Move inward before it closes.</li><li><b>Reverse controls (6 s):</b> left and right are swapped.</li><li><b>Blackout (6 s):</b> only a circle around your head is visible.</li><li><b>The hunter (8 s):</b> a <span class="r">red</span> snake chases you. Touching it is death.</li><li><b>Teleport portals (8 s):</b> two rings. Enter one and you come out of the other.</li></ul>
+<h2>RARE EVENTS (90 s+)</h2><ul><li><b>Food explosion (5 s):</b> 12 blocks appear and vanish. Each is +5 and grows you.</li><li><b>Invisible walls (8 s):</b> wall segments show for 1.5 s, then hide. Remember where they were.</li><li><b>Glitch mode (6 s):</b> the screen shakes and the arena fills with 6 fixed obstacles.</li></ul>
+<h2>PICKUPS</h2><ul><li>🛡 <b>Shield:</b> survive one crash. The snake stops for a moment, so turn right away.</li><li>✂ <b>Scissors:</b> cuts 3 tail segments. Good against the parasite.</li><li>❄ <b>Freeze:</b> stops obstacles and the hunter for 5 s.</li><li>💣 <b>Bomb:</b> destroys obstacles, electric tiles and the hunter within 4 cells.</li><li><span class="r">☠ Poison:</span> shrinks you by 3 or reverses your controls for 5 s. Skip it.</li><li>Pickups vanish after about 9 s if you leave them.</li></ul></div>
+</div>
+<div class="hint">Arrows / WASD or swipe. Events arrive after 30 s and stack up the longer you survive.<br>Pick up 🛡 shield, ✂ scissors, ❄ freeze, 💣 bomb. Avoid ☠ poison. Press M to mute.</div>
+<script>
+const N=20,C=20,cv=document.getElementById('c'),x=cv.getContext('2d');
+const BG='#0b1a0f',GRID='#17331E',SNAKE='#A5F3A5',YEL='#E6D56B',RED='#F15D5D',DIM='#547B56';
+const rnd=n=>Math.floor(Math.random()*n);
+// DEBUG: START_AT jumps the game clock (seconds); SKIP_EARLY hides the 30-60 s events (obstacles, turbo). Set START_AT=0 and SKIP_EARLY=false for the real game.
+const START_AT=0,SKIP_EARLY=false;
+const EV={
+ obstacles:{n:'MOVING OBSTACLES',d:10,tier:1,on(){obs=[];for(let i=0;i<4;i++){const c=cell(5),h=Math.random()<.5;obs.push({x:c.x,y:c.y,dx:h?(rnd(2)*2-1):0,dy:h?0:(rnd(2)*2-1)})}},off(){obs=[]}},
+ turbo:{n:'TURBO x2 POINTS',d:5,tier:1},
+ ghost:{n:'GHOST SNAKE',d:7,tier:2},
+ parasite:{n:'PARASITE ATTACK',d:5,tier:2},
+ electric:{n:'ELECTRIC STORM',d:5,tier:2,on(){volts=bolts();voltsAt=performance.now()+1000},off(){volts=[]}},
+ shrink:{n:'SHRINKING ARENA',d:10,tier:2},
+ reverse:{n:'REVERSE CONTROLS',d:6,tier:3},
+ blackout:{n:'BLACKOUT',d:6,tier:3},
+ hunter:{n:'THE HUNTER',d:8,tier:3,on(){const h=snake[0],cs=[[0,0],[N-1,0],[0,N-1],[N-1,N-1]].sort((a,b)=>Math.abs(b[0]-h.x)+Math.abs(b[1]-h.y)-Math.abs(a[0]-h.x)-Math.abs(a[1]-h.y))[0];hunter=[0,1,2,3].map(()=>({x:cs[0],y:cs[1]}))},off(){hunter=null}},
+ teleport:{n:'TELEPORT PORTALS',d:8,tier:3,on(){portals=[cell(4),cell(4)]},off(){portals=[]}},
+ freeze:{n:'FREEZE',d:5,tier:9},
+ foodboom:{n:'FOOD EXPLOSION',d:5,tier:3,rare:1,on(){const n=performance.now();foods=[];for(let i=0;i<12;i++)foods.push({...cell(0),exp:n+5000})},off(){foods=[]}},
+ invis:{n:'INVISIBLE WALLS',d:8,tier:3,rare:1,on(){walls=[];for(let i=0;i<4;i++){const c=cell(4),h=rnd(2);for(let j=0;j<3;j++){const w={x:c.x+(h?j:0),y:c.y+(h?0:j)};if(w.x<N&&w.y<N)walls.push(w)}}wallVis=performance.now()+1500},off(){walls=[]}},
+ glitch:{n:'GLITCH MODE',d:6,tier:3,rare:1,on(){obs=[];for(let i=0;i<6;i++){const c=cell(4);obs.push({x:c.x,y:c.y,dx:0,dy:0})}},off(){obs=[]}}
+};
+let snake,dir,q=[],food,score,best=0,running=false,act,obs,volts,portals,hunter,margin,tick,t0,nextEv,bite,timer,pend=null,shield=0,pu=null,poison=null,foods=[],walls=[],voltsAt=0,puAt=0,wallVis=0,mute=false,AC;
+try{best=+localStorage.getItem('snakeChaosBest')||0}catch(e){}
+const $=id=>document.getElementById(id);
+function cell(minD){let c;for(let i=0;i<300;i++){c={x:margin+rnd(N-2*margin),y:margin+rnd(N-2*margin)};const h=snake[0];
+ if(snake.some(s=>s.x==c.x&&s.y==c.y)||(food&&food.x==c.x&&food.y==c.y)||Math.abs(c.x-h.x)+Math.abs(c.y-h.y)<minD)continue;
+ if(obs.some(o=>o.x==c.x&&o.y==c.y))continue;break}return c}
+function bolts(){const a=[];for(let i=0;i<8;i++)a.push(cell(3));return a}
+function spawnFood(){food=null;food=cell(0)}
+function start(){
+ snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];dir={x:1,y:0};q=[];pend=null;shield=0;pu=null;poison=null;foods=[];walls=[];voltsAt=0;score=0;act={};obs=[];volts=[];portals=[];hunter=null;margin=0;tick=0;bite=0;
+ t0=performance.now()-START_AT*1000;nextEv=t0+30000;puAt=t0+25000;spawnFood();running=true;$('ov').style.display='none';window.focus();$('sc').textContent=0;$('bs').textContent=best;
+ clearTimeout(timer);loop();
+}
+function die(msg){
+ if(shield){shield=0;beep(200,.25,'sawtooth');return}
+ cv.style.transform='';beep(120,.4,'sawtooth');running=false;if(score>best){best=score;try{localStorage.setItem('snakeChaosBest',best)}catch(e){}}
+ $('bs').textContent=best;$('ot').textContent='GAME OVER';$('om').textContent=msg+' · Score '+score+' · Best '+best;$('ov').style.display='flex';draw();
+}
+function beep(f,d=.08,ty='square'){if(mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;g.gain.value=.04;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function applyPU(k,now){
+ if(k=='shield')shield=1;
+ else if(k=='scissors')snake.length=Math.max(3,snake.length-3);
+ else if(k=='freeze')act.freeze=now+5000;
+ else{const h=snake[0],f=a=>Math.abs(a.x-h.x)+Math.abs(a.y-h.y)>4;obs=obs.filter(f);volts=volts.filter(f);if(hunter&&!f(hunter[0]))hunter=null}
+}
+function loop(){
+ if(!running)return;step();if(!running)return;draw();
+ const base=Math.max(70,140-snake.length*1.5);timer=setTimeout(loop,act.turbo?base/2:base);
+}
+function hit(a,h){return a&&a.some(p=>p.x==h.x&&p.y==h.y)}
+function step(){
+ const now=performance.now();tick++;
+ for(const k in act)if(now>act[k]){EV[k].off&&EV[k].off();delete act[k]}
+ foods=foods.filter(f=>f.exp>now);if(poison&&poison.exp<now)poison=null;if(pu&&pu.exp<now)pu=null;
+ cv.style.transform=act.glitch?'translate('+(rnd(9)-4)+'px,'+(rnd(5)-2)+'px)':'';
+ if(!pu&&now>=puAt){pu={...cell(2),type:['shield','scissors','freeze','bomb'][rnd(4)],exp:now+9000};puAt=now+14000+rnd(6000)}
+ if(!poison&&tick%25==0&&Object.keys(act).length&&Math.random()<.6)poison={...cell(2),exp:now+8000};
+ const t=(now-t0)/1000;
+ if(pend&&now>=pend.at){const k=pend.k;pend=null;act[k]=now+EV[k].d*1000;EV[k].on&&EV[k].on();beep(440,.2)}
+ if(!pend&&t>=30&&now>=nextEv&&Object.keys(act).filter(k=>k!='freeze').length<(t<90?1:t<120?2:3)){
+  const tier=t<60?1:t<90?2:3,pool=Object.keys(EV).filter(k=>EV[k].tier<=tier&&!act[k]&&!(SKIP_EARLY&&EV[k].tier==1)&&(!EV[k].rare||(tier==3&&Math.random()<.3)));
+  if(pool.length){const k=pool[rnd(pool.length)];pend={k,at:now+1500};beep(880,.15);nextEv=now+(t<120?5000:2000)+rnd(2500)}
+ }
+ margin=act.shrink?Math.min(3,Math.floor((now-(act.shrink-10000))/2500)):0;
+ if(q.length)dir=q.shift();let h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+ for(let i=0;i<portals.length;i++)if(h.x==portals[i].x&&h.y==portals[i].y){h={x:portals[1-i].x,y:portals[1-i].y};beep(1000,.1);break}
+ if(h.x<margin||h.y<margin||h.x>=N-margin||h.y>=N-margin)return die('HIT THE WALL');
+ if(!act.ghost&&hit(snake.slice(0,-1),h))return die('BIT YOUR OWN TAIL');
+ if(hit(obs,h))return die('CRUSHED BY OBSTACLE');
+ if(now>=voltsAt&&hit(volts,h))return die('ELECTROCUTED');
+ if(hit(walls,h))return die('HIT AN INVISIBLE WALL');
+ if(hit(hunter,h))return die('CAUGHT BY THE HUNTER');
+ snake.unshift(h);
+ const fi=foods.findIndex(f=>f.x==h.x&&f.y==h.y),grow=fi>=0;
+ if(grow){foods.splice(fi,1);score+=5;beep(520,.05)}
+ if(h.x==food.x&&h.y==food.y){score+=act.turbo?20:10;spawnFood();beep(660,.06)}else if(!grow)snake.pop();
+ if(poison&&h.x==poison.x&&h.y==poison.y){poison=null;beep(150,.3,'sawtooth');if(rnd(2))snake.length=Math.max(3,snake.length-3);else act.reverse=now+5000}
+ if(pu&&h.x==pu.x&&h.y==pu.y){applyPU(pu.type,now);pu=null;beep(900,.12)}
+ $('sc').textContent=score;
+ if(act.parasite&&now-bite>900&&snake.length>2){snake.pop();bite=now}
+ if(act.electric&&tick%12==0){volts=bolts();voltsAt=now+700}
+ if(tick%2==0&&!act.freeze){
+  obs.forEach(o=>{let nx=o.x+o.dx,ny=o.y+o.dy;if(nx<margin||nx>=N-margin){o.dx*=-1;nx=o.x+o.dx}if(ny<margin||ny>=N-margin){o.dy*=-1;ny=o.y+o.dy}o.x=nx;o.y=ny});
+  if(hunter)moveHunter();
+ }
+ if(hit(obs,h))return die('CRUSHED BY OBSTACLE');
+ if(hit(hunter,h))return die('CAUGHT BY THE HUNTER');
+ $('ev').innerHTML=(pend?'⚠ INCOMING: '+EV[pend.k].n+'<br>':'')+Object.keys(act).map(k=>'⚠ '+EV[k].n+' — '+Math.max(0,Math.ceil((act[k]-now)/1000))).join('<br>')||'&nbsp;';
+}
+function moveHunter(){
+ const hd=hunter[0],s=snake[0];let best=null,bd=1e9;
+ for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=hd.x+dx,ny=hd.y+dy;
+  if(nx<0||ny<0||nx>=N||ny>=N||hit(hunter,{x:nx,y:ny}))continue;
+  const d=Math.abs(nx-s.x)+Math.abs(ny-s.y);if(d<bd){bd=d;best={x:nx,y:ny}}}
+ if(best){hunter.unshift(best);hunter.pop()}
+}
+function sq(p,i){x.fillRect(p.x*C+i,p.y*C+i,C-2*i,C-2*i)}
+function draw(){
+ x.fillStyle=BG;x.fillRect(0,0,400,400);
+ x.strokeStyle=GRID;x.lineWidth=1;x.beginPath();
+ for(let i=0;i<=N;i++){x.moveTo(i*C+.5,0);x.lineTo(i*C+.5,400);x.moveTo(0,i*C+.5);x.lineTo(400,i*C+.5)}
+ x.stroke();
+ x.fillStyle=DIM;
+ if(margin)for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(i<margin||j<margin||i>=N-margin||j>=N-margin)sq({x:i,y:j},0);
+ obs.forEach(o=>sq(o,1));
+ if(act.shrink&&margin<3&&(performance.now()-(act.shrink-10000))%2500>1500&&tick%2){x.strokeStyle=RED;x.lineWidth=2;for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(Math.min(i,j,N-1-i,N-1-j)==margin)x.strokeRect(i*C+3,j*C+3,C-6,C-6)}
+ if(walls.length&&performance.now()<wallVis){x.fillStyle=DIM;walls.forEach(w=>sq(w,1))}
+ x.fillStyle=SNAKE;sq(food,tick%2?2:4);
+ foods.forEach(f=>{if(f.exp-performance.now()>1500||tick%2)sq(f,3)});
+ x.font='15px sans-serif';x.fillStyle=RED;
+ if(poison)x.fillText('☠',poison.x*C+1,poison.y*C+16);
+ x.fillStyle=YEL;
+ if(pu)x.fillText({shield:'🛡',scissors:'✂',freeze:'❄',bomb:'💣'}[pu.type],pu.x*C+1,pu.y*C+16);
+ volts.forEach(v=>{x.fillStyle=YEL;x.strokeStyle=YEL;x.lineWidth=2;if(tick%2&&performance.now()>=voltsAt)sq(v,2);else x.strokeRect(v.x*C+4,v.y*C+4,C-8,C-8)});
+ x.strokeStyle=SNAKE;x.lineWidth=3;portals.forEach(p=>{x.beginPath();x.arc(p.x*C+10,p.y*C+10,7,0,7);x.stroke()});
+ if(hunter){x.fillStyle=RED;hunter.forEach(p=>sq(p,1));x.fillStyle=BG;sq(hunter[0],7)}
+ x.lineWidth=2;x.strokeStyle=SNAKE;x.fillStyle=SNAKE;
+ if(act.ghost)x.globalAlpha=.55;
+ snake.forEach(p=>{if(act.ghost)x.strokeRect(p.x*C+2,p.y*C+2,C-4,C-4);else sq(p,1)});
+ x.globalAlpha=1;
+ const hd=snake[0];x.fillStyle=YEL;sq(hd,1);
+ if(shield){x.strokeStyle='#fff';x.lineWidth=2;x.strokeRect(hd.x*C-1,hd.y*C-1,C+2,C+2)}
+ if(act.parasite){x.fillStyle=RED;sq(snake[snake.length-1],1)}
+ if(act.blackout){x.fillStyle='#10160f';x.beginPath();x.rect(0,0,400,400);x.arc(hd.x*C+10,hd.y*C+10,70,0,7);x.fill('evenodd')}
+}
+function turn(dx,dy){
+ if(!running)return;if(act.reverse&&dy==0)dx=-dx;
+ const l=q.length?q[q.length-1]:dir;
+ if((dx==l.x&&dy==l.y)||(dx==-l.x&&dy==-l.y)||q.length>=2)return;q.push({x:dx,y:dy});
+}
+const K={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};
+addEventListener('keydown',e=>{
+ if($('help').style.display=='block'){if(e.key=='Escape')$('help').style.display='none';return}
+ const k=K[e.key.length==1?e.key.toLowerCase():e.key];
+ if(k){e.preventDefault();turn(k[0],k[1])}
+ else if(e.key=='m')mute=!mute;
+ else if((e.key==' '||e.key=='Enter')&&!running){e.preventDefault();start()}
+});
+let sx,sy;
+cv.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+cv.addEventListener('touchend',e=>{
+ const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+ if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;
+ Math.abs(dx)>Math.abs(dy)?turn(dx>0?1:-1,0):turn(0,dy>0?1:-1);
+});
+document.querySelectorAll('#pad button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();turn(+b.dataset.x,+b.dataset.y)}));
+$('hb').addEventListener('click',e=>{e.stopPropagation();$('hb').blur();$('help').style.display='block'});
+$('hx').addEventListener('click',()=>{$('hx').blur();$('help').style.display='none'});
+$('ov').addEventListener('click',()=>{if(!running)start()});
+$('bs').textContent=best;
+snake=[{x:10,y:10}];obs=[];volts=[];portals=[];hunter=null;margin=0;tick=0;act={};food={x:15,y:10};draw();
+</script>
+</body>
+</html>
