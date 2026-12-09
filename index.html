@@ -28,7 +28,7 @@ canvas{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated;border:
 #help ul{margin:0;padding-left:16px}#help li{margin-bottom:3px}
 html,body{overscroll-behavior:contain}
 #help{touch-action:pan-y}
-#pz{position:absolute;inset:0;background:rgba(11,26,15,.9);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;border-radius:8px;z-index:1}
+#pz{position:absolute;inset:0;background:rgba(11,26,15,.95);text-shadow:0 0 4px #0b1a0f,0 0 8px #0b1a0f;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;border-radius:8px;z-index:1}
 #pz b{font-size:22px}#pz p{font-size:13px}
 #help .y{color:#E6D56B}#help .r{color:#F15D5D}#help .d{color:#7fae82}
 </style>
@@ -40,7 +40,7 @@ html,body{overscroll-behavior:contain}
  <div id="ev">&nbsp;</div>
  <canvas id="c" width="400" height="400"></canvas>
  <div id="pad"><button style="grid-area:1/2" data-x="0" data-y="-1">▲</button><button style="grid-area:2/1" data-x="-1" data-y="0">◀</button><button style="grid-area:2/2" data-x="0" data-y="1">▼</button><button style="grid-area:2/3" data-x="1" data-y="0">▶</button></div>
- <div id="ov"><b id="ot">SNAKE CHAOS</b><p id="om">Classic for 30 seconds. Then things get weird.</p><p>▶ Press Space or tap to play</p><button id="hb">? HOW TO PLAY</button></div>
+ <div id="ov"><b id="ot">SNAKE CHAOS</b><p id="om">Classic for 30 seconds.<br>Then things get weird...</p><button id="hb">? HOW TO PLAY</button><p>▶ Press Space or tap to play</p></div>
  <div id="pz"><b>PAUSED</b><p>Tap or press Space to resume</p></div>
  <div id="help"><button id="hx">✕ CLOSE</button>
 <h2>GOAL</h2><ul><li>Eat the pulsing mint block to grow: +10 points (+20 during Turbo).</li><li>Hitting a wall or your own tail ends the game.</li><li>Survive as long as you can. Chaos events start after 30 s and get busier.</li></ul>
