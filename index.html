@@ -26,6 +26,10 @@ canvas{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated;border:
 #help{position:absolute;inset:0;background:#0b1a0f;overflow:auto;padding:12px;display:none;font-size:12px;line-height:1.5;border-radius:8px;z-index:2}
 #help h2{font-size:14px;margin:14px 0 4px;color:#E6D56B}
 #help ul{margin:0;padding-left:16px}#help li{margin-bottom:3px}
+html,body{overscroll-behavior:contain}
+#help{touch-action:pan-y}
+#pz{position:absolute;inset:0;background:rgba(11,26,15,.9);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;border-radius:8px;z-index:1}
+#pz b{font-size:22px}#pz p{font-size:13px}
 #help .y{color:#E6D56B}#help .r{color:#F15D5D}#help .d{color:#7fae82}
 </style>
 </head>
@@ -37,16 +41,17 @@ canvas{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated;border:
  <canvas id="c" width="400" height="400"></canvas>
  <div id="pad"><button style="grid-area:1/2" data-x="0" data-y="-1">▲</button><button style="grid-area:2/1" data-x="-1" data-y="0">◀</button><button style="grid-area:2/2" data-x="0" data-y="1">▼</button><button style="grid-area:2/3" data-x="1" data-y="0">▶</button></div>
  <div id="ov"><b id="ot">SNAKE CHAOS</b><p id="om">Classic for 30 seconds. Then things get weird.</p><p>▶ Press Space or tap to play</p><button id="hb">? HOW TO PLAY</button></div>
+ <div id="pz"><b>PAUSED</b><p>Tap or press Space to resume</p></div>
  <div id="help"><button id="hx">✕ CLOSE</button>
 <h2>GOAL</h2><ul><li>Eat the pulsing mint block to grow: +10 points (+20 during Turbo).</li><li>Hitting a wall or your own tail ends the game.</li><li>Survive as long as you can. Chaos events start after 30 s and get busier.</li></ul>
-<h2>CONTROLS</h2><ul><li>Arrow keys or WASD, or swipe on the board. Phones also get an arrow pad.</li><li>Space, Enter or a tap starts the game. M mutes sound.</li><li>You can queue 2 quick turns, so fast corners work.</li></ul>
+<h2>CONTROLS</h2><ul><li>Arrow keys or WASD. On a phone, swipe anywhere on the screen or use the arrow pad.</li><li>Pause: Space, P or a tap on the board. Tap or press Space again to resume. The game also pauses if you switch tabs.</li><li>Space, Enter or a tap starts the game. M mutes sound.</li><li>You can queue 2 quick turns, so fast corners work.</li></ul>
 <h2>COLORS</h2><ul><li>Mint = your snake and food. <span class="y">Yellow</span> = your head.</li><li><span class="d">Dim green</span> = obstacles and arena walls.</li><li><span class="r">Red</span> = danger (hunter, parasite, poison, warnings).</li></ul>
 <h2>TIMELINE</h2><ul><li>0–30 s: classic Snake.</li><li>30–60 s: obstacles and turbo, one event at a time.</li><li>60–90 s: adds ghost, parasite, electric storm and shrinking arena.</li><li>90–120 s: adds reverse, blackout, hunter, portals and rare events. Two events at once.</li><li>120 s+: three at once with short breaks.</li><li>Every event gives a 1.5 s ⚠ INCOMING warning.</li></ul>
 <h2>EVENTS</h2><ul><li><b>Moving obstacles (10 s):</b> dim blocks slide around and bounce off walls. Touching one is death.</li><li><b>Turbo (5 s):</b> snake moves twice as fast, food is worth double.</li><li><b>Ghost snake (7 s):</b> snake turns into a faded outline and can pass through its own body. Walls still kill.</li><li><b>Parasite (5 s):</b> your tail turns <span class="r">red</span> and loses a segment every second. Eat to stay long.</li><li><b>Electric storm (5 s):</b> <span class="y">yellow</span> tiles. Outline = warning, flashing solid = deadly. They jump to new spots.</li><li><b>Shrinking arena (10 s):</b> a <span class="r">red</span> flashing ring shows the next wall. Move inward before it closes.</li><li><b>Reverse controls (6 s):</b> left and right are swapped.</li><li><b>Blackout (6 s):</b> only a circle around your head is visible.</li><li><b>The hunter (8 s):</b> a <span class="r">red</span> snake chases you. Touching it is death.</li><li><b>Teleport portals (8 s):</b> two rings. Enter one and you come out of the other.</li></ul>
 <h2>RARE EVENTS (90 s+)</h2><ul><li><b>Food explosion (5 s):</b> 12 blocks appear and vanish. Each is +5 and grows you.</li><li><b>Invisible walls (8 s):</b> wall segments show for 1.5 s, then hide. Remember where they were.</li><li><b>Glitch mode (6 s):</b> the screen shakes and the arena fills with 6 fixed obstacles.</li></ul>
 <h2>PICKUPS</h2><ul><li>🛡 <b>Shield:</b> survive one crash. The snake stops for a moment, so turn right away.</li><li>✂ <b>Scissors:</b> cuts 3 tail segments. Good against the parasite.</li><li>❄ <b>Freeze:</b> stops obstacles and the hunter for 5 s.</li><li>💣 <b>Bomb:</b> destroys obstacles, electric tiles and the hunter within 4 cells.</li><li><span class="r">☠ Poison:</span> shrinks you by 3 or reverses your controls for 5 s. Skip it.</li><li>Pickups vanish after about 9 s if you leave them.</li></ul></div>
 </div>
-<div class="hint">Arrows / WASD or swipe. Events arrive after 30 s and stack up the longer you survive.<br>Pick up 🛡 shield, ✂ scissors, ❄ freeze, 💣 bomb. Avoid ☠ poison. Press M to mute.</div>
+<div class="hint">Arrows / WASD or swipe anywhere. Space, P or a tap on the board pauses. Events arrive after 30 s and stack up the longer you survive.<br>Pick up 🛡 shield, ✂ scissors, ❄ freeze, 💣 bomb. Avoid ☠ poison. Press M to mute.</div>
 <script>
 const N=20,C=20,cv=document.getElementById('c'),x=cv.getContext('2d');
 const BG='#0b1a0f',GRID='#17331E',SNAKE='#A5F3A5',YEL='#E6D56B',RED='#F15D5D',DIM='#547B56';
@@ -69,7 +74,7 @@ const EV={
  invis:{n:'INVISIBLE WALLS',d:8,tier:3,rare:1,on(){walls=[];for(let i=0;i<4;i++){const c=cell(4),h=rnd(2);for(let j=0;j<3;j++){const w={x:c.x+(h?j:0),y:c.y+(h?0:j)};if(w.x<N&&w.y<N)walls.push(w)}}wallVis=performance.now()+1500},off(){walls=[]}},
  glitch:{n:'GLITCH MODE',d:6,tier:3,rare:1,on(){obs=[];for(let i=0;i<6;i++){const c=cell(4);obs.push({x:c.x,y:c.y,dx:0,dy:0})}},off(){obs=[]}}
 };
-let snake,dir,q=[],food,score,best=0,running=false,act,obs,volts,portals,hunter,margin,tick,t0,nextEv,bite,timer,pend=null,shield=0,pu=null,poison=null,foods=[],walls=[],voltsAt=0,puAt=0,wallVis=0,mute=false,AC;
+let snake,dir,q=[],food,score,best=0,running=false,act,obs,volts,portals,hunter,margin,tick,t0,nextEv,bite,timer,pend=null,shield=0,pu=null,poison=null,foods=[],walls=[],voltsAt=0,puAt=0,wallVis=0,mute=false,AC,paused=false,pausedAt=0,tm=false;
 try{best=+localStorage.getItem('snakeChaosBest')||0}catch(e){}
 const $=id=>document.getElementById(id);
 function cell(minD){let c;for(let i=0;i<300;i++){c={x:margin+rnd(N-2*margin),y:margin+rnd(N-2*margin)};const h=snake[0];
@@ -79,7 +84,7 @@ function bolts(){const a=[];for(let i=0;i<8;i++)a.push(cell(3));return a}
 function spawnFood(){food=null;food=cell(0)}
 function start(){
  snake=[{x:10,y:10},{x:9,y:10},{x:8,y:10}];dir={x:1,y:0};q=[];pend=null;shield=0;pu=null;poison=null;foods=[];walls=[];voltsAt=0;score=0;act={};obs=[];volts=[];portals=[];hunter=null;margin=0;tick=0;bite=0;
- t0=performance.now()-START_AT*1000;nextEv=t0+30000;puAt=t0+25000;spawnFood();running=true;$('ov').style.display='none';window.focus();$('sc').textContent=0;$('bs').textContent=best;
+ t0=performance.now()-START_AT*1000;nextEv=t0+30000;puAt=t0+25000;spawnFood();running=true;$('ov').style.display='none';window.focus();paused=false;$('pz').style.display='none';$('sc').textContent=0;$('bs').textContent=best;
  clearTimeout(timer);loop();
 }
 function die(msg){
@@ -93,6 +98,12 @@ function applyPU(k,now){
  else if(k=='scissors')snake.length=Math.max(3,snake.length-3);
  else if(k=='freeze')act.freeze=now+5000;
  else{const h=snake[0],f=a=>Math.abs(a.x-h.x)+Math.abs(a.y-h.y)>4;obs=obs.filter(f);volts=volts.filter(f);if(hunter&&!f(hunter[0]))hunter=null}
+}
+function togglePause(){
+ if(!running)return;const now=performance.now();
+ if(!paused){paused=true;clearTimeout(timer);pausedAt=now;$('pz').style.display='flex'}
+ else{const d=now-pausedAt;paused=false;$('pz').style.display='none';
+  for(const k in act)act[k]+=d;t0+=d;nextEv+=d;puAt+=d;bite+=d;voltsAt+=d;wallVis+=d;if(pend)pend.at+=d;if(pu)pu.exp+=d;if(poison)poison.exp+=d;foods.forEach(f=>f.exp+=d);timer=setTimeout(loop,600)}
 }
 function loop(){
  if(!running)return;step();if(!running)return;draw();
@@ -175,7 +186,7 @@ function draw(){
  if(act.blackout){x.fillStyle='#10160f';x.beginPath();x.rect(0,0,400,400);x.arc(hd.x*C+10,hd.y*C+10,70,0,7);x.fill('evenodd')}
 }
 function turn(dx,dy){
- if(!running)return;if(act.reverse&&dy==0)dx=-dx;
+ if(!running||paused)return;if(act.reverse&&dy==0)dx=-dx;
  const l=q.length?q[q.length-1]:dir;
  if((dx==l.x&&dy==l.y)||(dx==-l.x&&dy==-l.y)||q.length>=2)return;q.push({x:dx,y:dy});
 }
@@ -186,14 +197,20 @@ addEventListener('keydown',e=>{
  if(k){e.preventDefault();turn(k[0],k[1])}
  else if(e.key=='m')mute=!mute;
  else if((e.key==' '||e.key=='Enter')&&!running){e.preventDefault();start()}
+ else if((e.key==' '||e.key=='p')&&running){e.preventDefault();togglePause()}
 });
-let sx,sy;
-cv.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
-cv.addEventListener('touchend',e=>{
- const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
- if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;
- Math.abs(dx)>Math.abs(dy)?turn(dx>0?1:-1,0):turn(0,dy>0?1:-1);
-});
+let sx,sy,sw=false;
+document.addEventListener('touchstart',e=>{if(e.target.closest('button,#help'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;sw=true;tm=false},{passive:true});
+document.addEventListener('touchmove',e=>{
+ if(!sw)return;if(running&&!paused&&e.cancelable)e.preventDefault();
+ const dx=e.touches[0].clientX-sx,dy=e.touches[0].clientY-sy;
+ if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
+ tm=true;Math.abs(dx)>Math.abs(dy)?turn(dx>0?1:-1,0):turn(0,dy>0?1:-1);sx=e.touches[0].clientX;sy=e.touches[0].clientY;
+},{passive:false});
+document.addEventListener('touchend',()=>{sw=false});
+cv.addEventListener('click',()=>{if(running&&!paused&&!tm)togglePause()});
+$('pz').addEventListener('click',()=>{if(paused)togglePause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused)togglePause()});
 document.querySelectorAll('#pad button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();turn(+b.dataset.x,+b.dataset.y)}));
 $('hb').addEventListener('click',e=>{e.stopPropagation();$('hb').blur();$('help').style.display='block'});
 $('hx').addEventListener('click',()=>{$('hx').blur();$('help').style.display='none'});
